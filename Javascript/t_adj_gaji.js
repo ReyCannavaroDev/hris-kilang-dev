@@ -75,7 +75,69 @@ const values = reactive({
   total_pengeluaran_gaji: 0,
   periode_awal: dayNext,
   periode_akhir: formattedDate,
-  type_perhitungan: 'HARIAN'
+  type_perhitungan: 'HARIAN',
+  divisi: null,
+  m_divisi_id: null,
+  m_dept_id: null,
+  m_kary_id: null,
+})
+
+const karyawanPopupColumns = computed(() => {
+  const cols = [
+    {
+      headerName: 'No',
+      valueGetter: (p) => p.node.rowIndex + 1,
+      width: 60,
+      sortable: false,
+      resizable: false,
+      filter: false,
+      cellClass: ['justify-center', 'bg-gray-50']
+    },
+    {
+      flex: 1,
+      field: 'nama_lengkap',
+      headerName: 'Nama Karyawan',
+      sortable: false,
+      resizable: true,
+      filter: 'ColFilter',
+      cellClass: ['border-r', '!border-gray-200', 'justify-center']
+    }
+  ]
+
+  if (!values.m_divisi_id) {
+    cols.push(
+      {
+        flex: 1,
+        field: 'm_divisi.nama',
+        headerName: 'Divisi',
+        sortable: false,
+        resizable: true,
+        filter: 'ColFilter',
+        cellClass: ['border-r', '!border-gray-200', 'justify-start']
+      },
+      {
+        flex: 1,
+        field: 'm_dept.nama',
+        headerName: 'Departemen',
+        sortable: false,
+        resizable: true,
+        filter: 'ColFilter',
+        cellClass: ['border-r', '!border-gray-200', 'justify-start']
+      }
+    )
+  } else if (!values.m_dept_id) {
+    cols.push({
+      flex: 1,
+      field: 'm_dept.nama',
+      headerName: 'Departemen',
+      sortable: false,
+      resizable: true,
+      filter: 'ColFilter',
+      cellClass: ['border-r', '!border-gray-200', 'justify-start']
+    })
+  }
+
+  return cols
 })
 
 
@@ -376,11 +438,11 @@ async function generatePerhitungan() {
       periode_akhir: values.periode_akhir,
       date_from: values.periode_awal,
       date_to: values.periode_akhir,
-      m_divisi_id: values.m_divisi_id,
-      m_dept_id: values.m_dept_id,
-      m_kary_id : values.m_kary_id,
       paginate: 9999,
     };
+    if (values.m_divisi_id) params.m_divisi_id = values.m_divisi_id;
+    if (values.m_dept_id) params.m_dept_id = values.m_dept_id;
+    if (values.m_kary_id) params.m_kary_id = values.m_kary_id;
     const fixedParams = new URLSearchParams(params);
     const res = await fetch(dataURL + '?' + fixedParams, {
       headers: {

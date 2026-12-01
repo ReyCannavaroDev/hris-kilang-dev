@@ -85,9 +85,10 @@
           <FieldSelect class="w-full py-2 !mt-0" :bind="{ disabled: !actionText, clearable:true }"
             :value="values.divisi" :check="false" @input="(v)=>{
               //$log(v)
-              values.divisi=v
-              values.m_divisi_id=v
-              values.m_dept_id=''
+              values.divisi=v || null
+              values.m_divisi_id=v || null
+              values.m_dept_id=null
+              values.m_kary_id=null
               detailArr = []
               //$log(values.divisi)
             }" :errorText="formErrors.divisi?'failed':''" :hints="formErrors.divisi" displayField="nama"
@@ -107,10 +108,11 @@
         </div>
         <div>
           <label class="font-semibold">Departemen<span class="text-red-500 space-x-0 pl-0"></span></label>
-          <FieldSelect class="w-full py-2 !mt-0" :bind="{ disabled: !actionText, clearable:true }"
+          <FieldSelect class="w-full py-2 !mt-0" :bind="{ disabled: !actionText || !values.m_divisi_id, clearable:true }"
             :value="values.m_dept_id" :check="false" @input="(v)=>{
               //$log(v)
-              values.m_dept_id=v
+              values.m_dept_id=v || null
+              values.m_kary_id=null
               detailArr = []
               //$log(values.departemen)
             }" :errorText="formErrors.m_dept_id?'failed':''" :hints="formErrors.m_dept_id" displayField="nama"
@@ -127,13 +129,14 @@
                   divisi_id: values.m_divisi_id ?? null,
                   transform:false,
                 }
-            }" fa-icon="search" :check="true" />
+            }" :placeholder="values.m_divisi_id ? 'Pilih Departemen' : 'Harap pilih divisi terlebih dahulu'" fa-icon="search" :check="true" />
         </div>
         <div>
-          <label class="font-semibold">Karyawan<span class="text-red-500 space-x-0 pl-0">*</span></label>
+          <label class="font-semibold">Karyawan</label>
           <FieldPopup
-            :bind="{ readonly: !actionText }"
-            :value="values.m_kary_id" @input="(v)=>values.m_kary_id=v"
+            :key="`${values.m_divisi_id || 'all'}-${values.m_dept_id || 'all'}`"
+            :bind="{ readonly: !actionText, clearable: true }"
+            :value="values.m_kary_id" @input="(v)=>values.m_kary_id=v || null"
             :errorText="formErrors.m_kary_id?'failed':''" 
             :hints="formErrors.m_kary_id" 
             valueField="id" displayField="nama_lengkap"
@@ -143,25 +146,15 @@
               params: {
                 where: ['sisi', 'kristina'].includes((store.user.data?.username || '').toLowerCase()) || ['sisi', 'kristina'].includes((store.user.data?.name || '').toLowerCase())
                   ? `this.is_active = true AND LOWER(this.nama_lengkap) LIKE '%wagino%'`
-                  : `this.m_divisi_id = ${values.m_divisi_id} AND this.m_dept_id = ${values.m_dept_id}`,
+                  : `this.is_active = true`
+                    + (values.m_divisi_id ? ` AND this.m_divisi_id = ${values.m_divisi_id}` : '')
+                    + (values.m_dept_id ? ` AND this.m_dept_id = ${values.m_dept_id}` : ''),
                 simplest:true,
+                searchfield: 'this.nik, this.kode, this.nama_lengkap, m_divisi.nama, m_dept.nama',
               }
             }"
-            placeholder="" label="" fa-icon="" :check="false" 
-            :columns="[{
-              headerName: 'No',
-              valueGetter:(p)=>p.node.rowIndex + 1,
-              width: 60,
-              sortable: false, resizable: false, filter: false,
-              cellClass: ['justify-center', 'bg-gray-50']
-            },
-            {
-              flex: 1,
-              field: 'nama_lengkap',
-              headerName:  'Nama Karyawan',
-              sortable: false, resizable: true, filter: 'ColFilter',
-              cellClass: ['border-r', '!border-gray-200', 'justify-center']
-            }]"
+            placeholder="Pilih Karyawan" label="" fa-icon="" :check="false" 
+            :columns="karyawanPopupColumns"
           />
           
         </div>

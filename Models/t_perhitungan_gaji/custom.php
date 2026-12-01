@@ -278,13 +278,13 @@ class t_perhitungan_gaji extends \App\Models\BasicModels\t_perhitungan_gaji
                 $q->whereRaw("LOWER(m_kary.nama_lengkap) LIKE '%wagino%'");
             });
         } else {
-            if ($req->m_divisi_id) $model = $model->where('t_perhitungan_gaji.m_kary_divisi_id', $req->m_divisi_id);
-            if ($req->m_dept_id) $model = $model->where('t_perhitungan_gaji.m_kary_dept_id', $req->m_dept_id);
+            if (is_numeric($req->m_divisi_id) && (int) $req->m_divisi_id > 0) $model = $model->where('t_perhitungan_gaji.m_kary_divisi_id', (int) $req->m_divisi_id);
+            if (is_numeric($req->m_dept_id) && (int) $req->m_dept_id > 0) $model = $model->where('t_perhitungan_gaji.m_kary_dept_id', (int) $req->m_dept_id);
             if ($req->m_kary_id) {
                 $karyIds = is_array($req->m_kary_id)
                     ? array_map(fn($item) => is_array($item) ? ($item['id'] ?? null) : (is_object($item) ? ($item->id ?? null) : $item), $req->m_kary_id)
                     : (is_string($req->m_kary_id) && strpos($req->m_kary_id, ',') !== false ? explode(',', $req->m_kary_id) : [$req->m_kary_id]);
-                $karyIds = array_filter($karyIds);
+                $karyIds = array_values(array_filter(array_map('intval', array_filter($karyIds, fn($id) => is_numeric($id) && (int) $id > 0))));
                 if (!empty($karyIds)) {
                     $model = $model->whereIn('t_perhitungan_gaji.m_kary_id', $karyIds);
                 }
